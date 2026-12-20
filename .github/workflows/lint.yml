@@ -1,0 +1,22 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # SC1090: the scripts source the user's mealie.conf, which shellcheck can't follow.
+      - name: shellcheck
+        run: shellcheck --severity=warning --exclude=SC1090 $(git ls-files '*.sh')
+      # Syntax errors, pyflakes (undefined names, unused imports) and executable bits only; no style rules.
+      - name: ruff
+        run: pipx run ruff check --select E9,F,EXE .

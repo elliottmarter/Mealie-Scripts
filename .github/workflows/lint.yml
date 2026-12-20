@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # SC1090: the scripts source the user's mealie.conf, which shellcheck can't follow.
       - name: shellcheck
-        run: shellcheck --severity=warning $(git ls-files '*.sh')
+        run: shellcheck --severity=warning --exclude=SC1090 $(git ls-files '*.sh')
       - name: ruff
         run: pipx run ruff check .
